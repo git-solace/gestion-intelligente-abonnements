@@ -17,3 +17,7 @@ Safae ARRADI ALAOUI, 2026
 ## Maquette
 
 ![Maquette de SmartSub](docs/smartsub_maquette.png)
+
+## Maquette cliquable
+
+https://git-solace.github.io/gestion-intelligente-abonnements/
