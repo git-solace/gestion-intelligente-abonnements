@@ -13,3 +13,7 @@ Projet de modélisation. SmartSub permet de suivre tous ses abonnements (Netflix
 ## Auteur
 
 Safae ARRADI ALAOUI, 2026
+
+## Maquette
+
+![Maquette de SmartSub](docs/smartsub_maquette.png)
