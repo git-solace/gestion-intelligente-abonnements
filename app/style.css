@@ -1,0 +1,34 @@
+:root{--encre:#16302b;--doux:#5b6f6a;--trait:#d5dfda;--vert:#0f6b57;--alerte:#b23a1e}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:var(--encre);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--encre);color:#fff}
+header>div,main{max-width:1080px;margin:auto;padding:14px 20px}
+header>div{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header strong{font-size:20px}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:#fff}
+h1{font-size:26px;margin:14px 0}
+h2{font-size:18px;margin:0}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:10px;padding:20px;margin:0 0 20px}
+.tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.totaux{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;margin-bottom:20px}
+.totaux p{margin:0;color:var(--doux)}
+.totaux strong{display:block;color:var(--encre);font-size:28px;line-height:1.2}
+.totaux form{display:flex;gap:8px;align-items:end}
+.defile{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--trait);white-space:nowrap}
+th{border-top:0;color:var(--doux);font-size:14px}
+.actions{display:flex;gap:8px}
+.bientot{color:var(--alerte);font-weight:600}
+.alerte{background:#fdeee9;color:var(--alerte);border:1px solid #efc3b7;border-radius:10px;padding:12px 16px}
+.erreur{color:var(--alerte);margin:0}
+.etroit{max-width:440px;display:grid;gap:14px}
+.etroit p{margin:0}
+label{font-size:14px;font-weight:600}
+input:not([type=checkbox]),select{display:block;width:100%;font:inherit;font-size:16px;font-weight:400;padding:7px 8px;border:1px solid #9fb0aa;border-radius:6px;margin-top:4px;background:#fff;color:inherit}
+button,.bouton{font:inherit;font-size:15px;border:1px solid var(--trait);background:#fff;color:var(--encre);border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button:hover,.bouton:hover{border-color:var(--encre)}
+.plein{background:var(--vert);border-color:var(--vert);color:#fff}
+.danger{color:var(--alerte)}
+:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
