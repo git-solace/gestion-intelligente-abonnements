@@ -50,7 +50,7 @@ function conseils(array $abonnements, float $budget): array {
         if ($a['peu_utilise']) $conseils[] = 'Vous utilisez peu ' . $a['nom_service'] . '. Le résilier économiserait ' . dh(coutMensuel($a) * 12) . ' par an.';
     }
     foreach ($parCategorie as $c => $noms)
-        if (count($noms) > 1) $conseils[] = $c . ' : vous payez ' . implode(' et ', $noms) . '. Avez-vous besoin de tout ?';
+        if (count($noms) > 1) $conseils[] = $c . ' : vous payez ' . implode(', ', $noms) . '. Avez-vous besoin de tout ?';
     return $conseils;
 }
 

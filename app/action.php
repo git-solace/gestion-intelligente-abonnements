@@ -7,8 +7,8 @@ verifierJeton();
 $action = $_POST['action'] ?? '';
 
 if ($action === 'budget') {
-    $budget = (float) ($_POST['budget'] ?? -1);
-    if ($budget >= 0 && $budget <= 999999) requete('UPDATE utilisateur SET budget_mensuel = ? WHERE id = ?', [$budget, $u['id']]);
+    $budget = $_POST['budget'] ?? '';
+    if (is_numeric($budget) && $budget >= 0 && $budget <= 999999) requete('UPDATE utilisateur SET budget_mensuel = ? WHERE id = ?', [$budget, $u['id']]);
     aller('index.php');
 }
 

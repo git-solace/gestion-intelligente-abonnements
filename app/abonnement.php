@@ -6,7 +6,7 @@ $id = (int) ($_GET['id'] ?? 0);
 $a = ['nom_service' => '', 'id_categorie' => 1, 'prix' => '', 'frequence' => 'mensuel', 'prix_offre_annuelle' => '',
       'date_debut' => date('Y-m-d'), 'prochaine_echeance' => date('Y-m-d'), 'peu_utilise' => 0];
 if ($id) {
-    $a = requete('SELECT * FROM abonnement WHERE id = ? AND id_utilisateur = ?', [$id, $u['id']])->fetch();
+    $a = requete('SELECT * FROM abonnement WHERE id = ? AND id_utilisateur = ? AND statut = \'actif\'', [$id, $u['id']])->fetch();
     if (!$a) aller('index.php');
 }
 $categories = requete('SELECT * FROM categorie ORDER BY nom')->fetchAll();
