@@ -4,36 +4,9 @@
 
 Que peut faire l'utilisateur ?
 
-```mermaid
-flowchart LR
-    U["👤 Utilisateur"]
-    subgraph S["SmartSub"]
-        A(["S'inscrire"])
-        C(["Se connecter"])
-        G1(["Ajouter un abonnement"])
-        G2(["Modifier un abonnement"])
-        G3(["Résilier ou supprimer un abonnement"])
-        T1(["Enregistrer un paiement"])
-        T2(["Consulter les transactions"])
-        B(["Fixer son budget"])
-        D(["Consulter les dépenses"])
-        E(["Consulter les échéances"])
-        R(["Consulter les conseils"])
-    end
-    U --- A
-    U --- C
-    U --- G1
-    U --- G2
-    U --- G3
-    U --- T1
-    U --- T2
-    U --- B
-    U --- D
-    U --- E
-    U --- R
-```
+![Diagramme de cas d'utilisation de SmartSub](cas_utilisation.svg)
 
-Tous les cas, sauf « S'inscrire », demandent d'être connecté.
+Tous les cas, sauf « S'inscrire » et « Se connecter », demandent d'être connecté.
 
 ## 2. Classes
 
@@ -126,12 +99,20 @@ L'`UPDATE` et l'`INSERT` sont liés : soit les deux réussissent, soit aucun.
 Comment l'application décide-t-elle d'afficher une alerte ?
 
 ```mermaid
-flowchart TD
-    D((Début)) --> A{Reste-t-il un abonnement actif à vérifier ?}
-    A -- Non --> F((Fin))
-    A -- Oui --> B[Calculer les jours avant l'échéance]
-    B --> C{7 jours ou moins ?}
-    C -- Oui --> N[Ajouter à l'alerte du tableau de bord]
-    C -- Non --> A
-    N --> A
+stateDiagram-v2
+    state "Prendre l'abonnement actif suivant" as P
+    state "Calculer les jours avant l'échéance" as C
+    state "Ajouter à l'alerte du tableau de bord" as N
+    state reste <<choice>>
+    state proche <<choice>>
+    [*] --> reste
+    reste --> [*] : [plus d'abonnement]
+    reste --> P : [il en reste]
+    P --> C
+    C --> proche
+    proche --> N : [7 jours ou moins]
+    proche --> reste : [plus de 7 jours]
+    N --> reste
 ```
+
+Un losange est une décision ; le texte entre crochets est la condition.

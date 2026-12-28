@@ -22,9 +22,9 @@ La table s'appelle `transactions`, au pluriel, car `TRANSACTION` est un mot du l
 
 ```mermaid
 erDiagram
-    utilisateur ||--o{ abonnement : possede
+    utilisateur ||--o{ abonnement : "possède"
     categorie ||--o{ abonnement : classe
-    abonnement ||--o{ transactions : "est paye par"
+    abonnement ||--o{ transactions : "est payé par"
     utilisateur {
         int id PK
         varchar nom
