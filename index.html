@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartSub : mes abonnements</title>
+<style>
+:root{--encre:#16302b;--doux:#5b6f6a;--fond:#f3f6f4;--carte:#fff;--trait:#d5dfda;--vert:#0f6b57;--alerte:#b23a1e;--alerte-fond:#fdeee9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header>div{max-width:1040px;margin:auto;padding:0 20px}
+header{background:var(--encre);color:#fff;padding:24px 0 28px}
+header p{margin:0;color:#c3d4ce}
+h1{font-size:22px;margin:0 0 18px}
+h2{font-size:18px;margin:0 0 12px}
+.totaux{display:flex;flex-wrap:wrap;gap:12px 48px}
+.totaux strong{display:block;font-size:34px;line-height:1.2;font-variant-numeric:tabular-nums}
+.grille{display:grid;grid-template-columns:3fr 2fr;gap:20px;margin:20px auto}
+section{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:20px;min-width:0}
+.pile{display:grid;gap:20px;align-content:start;min-width:0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-top:1px solid var(--trait)}
+li:first-child{border-top:0;padding-top:0}
+.abo{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.abo>div:first-child{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}
+.petit{color:var(--doux);font-size:14px}
+.prix{font-weight:600;font-variant-numeric:tabular-nums}
+.ech{display:flex;justify-content:space-between;gap:12px}
+.ech span:first-child{overflow-wrap:anywhere;min-width:0}
+.bientot{color:var(--alerte);font-weight:600}
+.cat{margin:18px 0 6px;font-size:14px;font-weight:600;color:var(--vert);display:flex;justify-content:space-between}
+.barre{height:6px;background:var(--trait);border-radius:3px;margin-bottom:10px}
+.barre i{display:block;height:100%;background:var(--vert);border-radius:3px}
+button{font:inherit;font-size:15px;border:1px solid var(--trait);background:#fff;color:var(--encre);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:38px}
+button:hover{border-color:var(--encre)}
+button.plein{background:var(--vert);border-color:var(--vert);color:#fff}
+button.suppr{color:var(--alerte)}
+:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.tete h2{margin:0}
+#alertes:not(:empty){background:var(--alerte-fond);color:var(--alerte);border:1px solid #efc3b7;border-radius:10px;padding:12px 16px;margin-top:20px}
+dialog{border:0;border-radius:12px;padding:24px;width:min(460px,calc(100vw - 24px));color:var(--encre)}
+dialog::backdrop{background:#16302b99}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:14px;font-weight:600;min-width:0}
+.large{grid-column:1/-1}
+input:not([type=checkbox]),select{display:block;width:100%;font:inherit;font-weight:400;padding:8px;border:1px solid #9fb0aa;border-radius:6px;margin-top:4px;background:#fff;color:inherit}
+#erreur{color:var(--alerte);margin:0}
+.actions{display:flex;justify-content:flex-end;gap:10px}
+footer{max-width:1040px;margin:0 auto 32px;padding:0 20px;color:var(--doux);font-size:14px}
+@media(max-width:760px){.grille{grid-template-columns:1fr}.totaux strong{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>SmartSub</h1>
+  <div class="totaux">
+    <p>Par mois<strong id="mois"></strong></p>
+    <p>Par an<strong id="an"></strong></p>
+    <p>Abonnements<strong id="nb"></strong></p>
+  </div>
+</div></header>
+<main>
+  <div id="alertes" role="status"></div>
+  <div class="grille">
+    <section>
+      <div class="tete"><h2>Mes abonnements</h2><button class="plein" id="ajouter">Ajouter</button></div>
+      <div id="liste"></div>
+    </section>
+    <div class="pile">
+      <section><h2>Prochains paiements</h2><ul id="echeances"></ul></section>
+      <section><h2>Conseils</h2><ul id="conseils"></ul></section>
+    </div>
+  </div>
+</main>
+<footer>Maquette de démonstration. Prix fictifs. Les données restent dans ce navigateur. <button id="reinit">Remettre l'exemple</button></footer>
+
+<dialog id="fenetre" aria-labelledby="titre">
+  <h2 id="titre"></h2>
+  <form id="formulaire" novalidate>
+    <label class="large">Nom du service<input name="nom" maxlength="60" placeholder="Netflix"></label>
+    <label>Catégorie<select name="categorie"><option>Streaming</option><option>Musique</option><option>Sport</option><option>Logiciel</option></select></label>
+    <label>Fréquence<select name="frequence"><option value="mensuel">Mensuel</option><option value="annuel">Annuel</option></select></label>
+    <label>Prix (DH)<input name="prix" type="number" min="0.01" step="0.01"></label>
+    <label>Offre annuelle (facultatif)<input name="offre" type="number" min="0.01" step="0.01"></label>
+    <label>Date de début<input name="debut" type="date"></label>
+    <label>Prochain paiement<input name="echeance" type="date"></label>
+    <label class="large"><input name="peu" type="checkbox"> Je l'utilise peu</label>
+    <p id="erreur" class="large" role="alert"></p>
+    <div class="actions large"><button type="button" id="annuler">Annuler</button><button class="plein">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<script>
+const CLE = "smartsub";
+const $ = id => document.getElementById(id);
+const form = $("formulaire");
+let abonnements, idModifie = null;
+
+// --- Dates ---
+const texte = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const lire = t => { const [a, m, j] = t.split("-").map(Number); return new Date(a, m - 1, j); };
+const aujourdhui = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const dans = n => { const d = aujourdhui(); d.setDate(d.getDate() + n); return texte(d); };
+const joursRestants = a => Math.round((lire(a.echeance) - aujourdhui()) / 86400000);
+function plusMois(t, n) { // le 31 janvier + 1 mois donne le dernier jour de février
+  const d = lire(t), fin = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+  return texte(new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), fin)));
+}
+function avancerEcheance(a) { // règle R7
+  const depart = a.echeance, pas = a.frequence === "annuel" ? 12 : 1;
+  for (let n = 1; joursRestants(a) < 0; n++) a.echeance = plusMois(depart, n * pas);
+}
+
+// --- Calculs ---
+const coutMensuel = a => a.frequence === "annuel" ? a.prix / 12 : a.prix; // règle R4
+const totalMensuel = () => abonnements.reduce((s, a) => s + coutMensuel(a), 0);
+const dh = n => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(+n.toFixed(2)) ? 0 : 2, maximumFractionDigits: 2 }) + " DH";
+const quand = j => j === 0 ? "aujourd'hui" : j === 1 ? "demain" : "dans " + j + " jours";
+
+function conseils() {
+  const r = [], total = totalMensuel();
+  for (const a of abonnements) {
+    const part = coutMensuel(a) / total;
+    if (part > 0.3) r.push(`${a.nom} représente ${Math.round(part * 100)} % de votre budget.`);
+    if (a.frequence === "mensuel" && a.offre && a.offre < a.prix * 12) r.push(`${a.nom} : l'offre annuelle vous ferait économiser ${dh(a.prix * 12 - a.offre)} par an.`);
+    if (a.peu) r.push(`Vous utilisez peu ${a.nom}. Le résilier économiserait ${dh(coutMensuel(a) * 12)} par an.`);
+  }
+  for (const c of new Set(abonnements.map(a => a.categorie))) {
+    const m = abonnements.filter(a => a.categorie === c);
+    if (m.length > 1) r.push(`${c} : vous payez ${m.map(a => a.nom).join(" et ")}. Avez-vous besoin de tout ?`);
+  }
+  return r;
+}
+
+// --- Données ---
+const exemple = () => [
+  { id: 1, nom: "Netflix", categorie: "Streaming", prix: 65, frequence: "mensuel", offre: null, debut: plusMois(dans(3), -6), echeance: dans(3), peu: false },
+  { id: 2, nom: "Spotify", categorie: "Musique", prix: 50, frequence: "mensuel", offre: 500, debut: plusMois(dans(12), -4), echeance: dans(12), peu: false },
+  { id: 3, nom: "Salle de sport", categorie: "Sport", prix: 2400, frequence: "annuel", offre: null, debut: plusMois(dans(45), -12), echeance: dans(45), peu: true }
+];
+function charger() { try { const d = JSON.parse(localStorage.getItem(CLE)); if (Array.isArray(d)) return d; } catch (e) {} return exemple(); }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(abonnements)); } catch (e) {} }
+
+// --- Affichage ---
+function el(balise, contenu, classe) { const e = document.createElement(balise); if (contenu != null) e.textContent = contenu; if (classe) e.className = classe; return e; }
+function afficher() {
+  abonnements.forEach(avancerEcheance); sauver();
+  const total = totalMensuel();
+  $("mois").textContent = dh(total); $("an").textContent = dh(total * 12); $("nb").textContent = abonnements.length;
+
+  $("liste").replaceChildren();
+  if (!abonnements.length) $("liste").append(el("p", "Aucun abonnement. Cliquez sur Ajouter pour commencer.", "petit"));
+  for (const c of [...new Set(abonnements.map(a => a.categorie))].sort()) {
+    const membres = abonnements.filter(a => a.categorie === c), somme = membres.reduce((s, a) => s + coutMensuel(a), 0);
+    const cat = el("div", null, "cat"); cat.append(el("span", c), el("span", dh(somme) + " par mois"));
+    const barre = el("div", null, "barre"), i = el("i"); i.style.width = somme / total * 100 + "%"; barre.append(i);
+    const ul = el("ul");
+    for (const a of membres) {
+      const li = el("li", null, "abo"), info = el("div");
+      info.append(el("div", a.nom), el("div", "Paiement " + quand(joursRestants(a)), "petit"));
+      const mod = el("button", "Modifier"), sup = el("button", "Supprimer", "suppr");
+      mod.setAttribute("aria-label", "Modifier " + a.nom); sup.setAttribute("aria-label", "Supprimer " + a.nom);
+      mod.onclick = () => ouvrir(a);
+      sup.onclick = () => { if (confirm("Supprimer " + a.nom + " ?")) { abonnements = abonnements.filter(x => x !== a); afficher(); } };
+      li.append(info, el("span", dh(a.prix) + (a.frequence === "annuel" ? " / an" : " / mois"), "prix"), mod, sup); ul.append(li);
+    }
+    $("liste").append(cat, barre, ul);
+  }
+
+  const tries = [...abonnements].sort((a, b) => a.echeance.localeCompare(b.echeance));
+  $("echeances").replaceChildren(...tries.slice(0, 5).map(a => {
+    const j = joursRestants(a), li = el("li", null, "ech"), g = el("span", a.nom), d = el("span", dh(a.prix), "prix");
+    g.append(el("div", lire(a.echeance).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ", " + quand(j), j <= 7 ? "petit bientot" : "petit"));
+    li.append(g, d); return li;
+  }));
+  if (!tries.length) $("echeances").append(el("li", "Rien à payer.", "petit"));
+
+  const c = conseils();
+  $("conseils").replaceChildren(...(c.length ? c : ["Rien à signaler."]).map(t => el("li", t)));
+  const proches = tries.filter(a => joursRestants(a) <= 7);
+  $("alertes").textContent = proches.length ? "À payer bientôt : " + proches.map(a => `${a.nom}, ${dh(a.prix)} ${quand(joursRestants(a))}`).join(" ; ") + "." : "";
+}
+
+// --- Formulaire ---
+function ouvrir(a) {
+  idModifie = a ? a.id : null; form.reset(); $("erreur").textContent = "";
+  $("titre").textContent = a ? "Modifier l'abonnement" : "Ajouter un abonnement";
+  const v = a || { debut: dans(0), echeance: plusMois(dans(0), 1) };
+  for (const k of ["nom", "categorie", "frequence", "prix", "offre", "debut", "echeance"]) if (v[k] != null) form.elements[k].value = v[k];
+  form.elements.peu.checked = !!v.peu;
+  $("fenetre").showModal();
+}
+form.onsubmit = e => {
+  e.preventDefault();
+  const f = form.elements, nom = f.nom.value.trim(), prix = +f.prix.value, offre = f.offre.value ? +f.offre.value : null;
+  const erreur = !nom ? "Indiquez le nom du service."
+    : !(prix > 0) ? "Le prix doit être supérieur à 0."
+    : offre !== null && !(offre > 0) ? "L'offre annuelle doit être supérieure à 0."
+    : !f.debut.value || !f.echeance.value ? "Indiquez les deux dates."
+    : f.echeance.value < f.debut.value ? "Le prochain paiement ne peut pas précéder la date de début." : "";
+  if (erreur) { $("erreur").textContent = erreur; return; }
+  const a = { id: idModifie ?? Date.now(), nom, categorie: f.categorie.value, prix, frequence: f.frequence.value, offre, debut: f.debut.value, echeance: f.echeance.value, peu: f.peu.checked };
+  abonnements = idModifie === null ? [...abonnements, a] : abonnements.map(x => x.id === idModifie ? a : x);
+  $("fenetre").close(); afficher();
+};
+$("ajouter").onclick = () => ouvrir(null);
+$("annuler").onclick = () => $("fenetre").close();
+$("reinit").onclick = () => { if (confirm("Effacer vos changements et remettre l'exemple ?")) { abonnements = exemple(); afficher(); } };
+abonnements = charger(); afficher();
+</script>
+</body>
+</html>
