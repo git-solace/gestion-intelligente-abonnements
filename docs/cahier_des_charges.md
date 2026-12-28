@@ -54,7 +54,7 @@ L'application applique des règles simples et explicables :
 | Règle | Condition | Conseil affiché |
 |---|---|---|
 | Budget dépassé | Le coût mensuel total dépasse le budget | « Vos abonnements dépassent votre budget » |
-| Abonnement coûteux | Il dépasse 30 % du total mensuel | « Il représente … % de vos abonnements » |
+| Abonnement coûteux | Il dépasse 30 % du total mensuel (avec au moins deux abonnements) | « Il représente … % de vos abonnements » |
 | Doublon | Deux abonnements actifs dans la même catégorie | « Avez-vous besoin de tout ? » |
 | Offre annuelle | Le prix annuel est inférieur à 12 mensualités | « L'offre annuelle économiserait … par an » |
 | Peu utilisé | L'utilisateur l'a marqué « peu utilisé » | « Le résilier économiserait … par an » |

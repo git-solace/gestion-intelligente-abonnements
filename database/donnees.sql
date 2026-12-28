@@ -4,7 +4,7 @@ SET NAMES utf8mb4;
 USE smartsub;
 
 INSERT INTO categorie (id, nom) VALUES
-  (1, 'Streaming'), (2, 'Musique'), (3, 'Sport'), (4, 'Logiciel');
+  (1, 'Streaming'), (2, 'Musique'), (3, 'Sport'), (4, 'Logiciel'), (5, 'Téléphone'), (6, 'Internet');
 
 -- Compte de démonstration : demo@smartsub.ma / demo1234
 INSERT INTO utilisateur (id, nom, email, mot_de_passe, budget_mensuel) VALUES

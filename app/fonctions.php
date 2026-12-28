@@ -44,7 +44,7 @@ function conseils(array $abonnements, float $budget): array {
     foreach ($abonnements as $a) {
         $part = coutMensuel($a) / $total;
         $parCategorie[$a['categorie']][] = $a['nom_service'];
-        if ($part > 0.3) $conseils[] = $a['nom_service'] . ' représente ' . round($part * 100) . ' % de vos abonnements.';
+        if (count($abonnements) > 1 && $part > 0.3) $conseils[] = $a['nom_service'] . ' représente ' . round($part * 100) . ' % de vos abonnements.';
         if ($a['frequence'] === 'mensuel' && $a['prix_offre_annuelle'] && $a['prix_offre_annuelle'] < $a['prix'] * 12)
             $conseils[] = $a['nom_service'] . " : l'offre annuelle économiserait " . dh($a['prix'] * 12 - $a['prix_offre_annuelle']) . ' par an.';
         if ($a['peu_utilise']) $conseils[] = 'Vous utilisez peu ' . $a['nom_service'] . '. Le résilier économiserait ' . dh(coutMensuel($a) * 12) . ' par an.';

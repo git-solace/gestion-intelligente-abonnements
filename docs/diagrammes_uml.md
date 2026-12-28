@@ -23,6 +23,7 @@ classDiagram
         +seConnecter() boolean
         +totalMensuel() float
         +totalAnnuel() float
+        +conseils() String[]
     }
     class Abonnement {
         -int id

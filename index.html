@@ -79,7 +79,7 @@ footer{max-width:1040px;margin:0 auto 32px;padding:0 20px;color:var(--doux);font
   <h2 id="titre"></h2>
   <form id="formulaire" novalidate>
     <label class="large">Nom du service<input name="nom" maxlength="60" placeholder="Netflix"></label>
-    <label>Catégorie<select name="categorie"><option>Streaming</option><option>Musique</option><option>Sport</option><option>Logiciel</option></select></label>
+    <label>Catégorie<select name="categorie"><option>Streaming</option><option>Musique</option><option>Sport</option><option>Logiciel</option><option>Téléphone</option><option>Internet</option></select></label>
     <label>Fréquence<select name="frequence"><option value="mensuel">Mensuel</option><option value="annuel">Annuel</option></select></label>
     <label>Prix (DH)<input name="prix" type="number" min="0.01" step="0.01"></label>
     <label>Offre annuelle (facultatif)<input name="offre" type="number" min="0.01" step="0.01"></label>
@@ -122,7 +122,7 @@ function conseils() {
   const r = [], total = totalMensuel();
   for (const a of abonnements) {
     const part = coutMensuel(a) / total;
-    if (part > 0.3) r.push(`${a.nom} représente ${Math.round(part * 100)} % de votre budget.`);
+    if (abonnements.length > 1 && part > 0.3) r.push(`${a.nom} représente ${Math.round(part * 100)} % de vos abonnements.`);
     if (a.frequence === "mensuel" && a.offre && a.offre < a.prix * 12) r.push(`${a.nom} : l'offre annuelle vous ferait économiser ${dh(a.prix * 12 - a.offre)} par an.`);
     if (a.peu) r.push(`Vous utilisez peu ${a.nom}. Le résilier économiserait ${dh(coutMensuel(a) * 12)} par an.`);
   }
