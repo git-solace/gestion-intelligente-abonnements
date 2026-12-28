@@ -8,23 +8,27 @@ Auteur : Safae ARRADI ALAOUI · Version 1.0 · Décembre 2026
 
 Une personne cumule souvent plusieurs abonnements : Netflix, Spotify, une salle de sport, un logiciel. Chacun a son prix et sa date de paiement. Elle oublie des renouvellements, ne connaît pas son total et continue de payer des services peu utilisés.
 
-**Problématique :** comment concevoir une application qui rassemble les abonnements, suit les dépenses et aide l'utilisateur à décider lesquels garder ?
+**Problématique :** comment aider une personne à maîtriser son budget, en rassemblant ses abonnements, en suivant ses transactions et en l'aidant à décider quoi garder ?
 
 ## 2. Objectifs
 
 - Rassembler tous les abonnements au même endroit.
 - Savoir combien on dépense, par mois et par an.
 - Savoir quand on paie, et être prévenu avant.
+- Garder l'historique des paiements (transactions).
+- Comparer ses dépenses à un budget mensuel.
 - Ajouter, modifier ou supprimer un abonnement facilement.
 - Recevoir des conseils pour économiser.
 
 ## 3. Périmètre
 
-Le projet est une phase de **conception** : cahier des charges, diagrammes UML, schéma de base de données et maquette. L'application n'est pas développée. SmartSub n'effectue aucun paiement et ne se connecte pas aux comptes Netflix ou Spotify : l'utilisateur saisit lui-même ses abonnements.
+Le projet comprend la conception (cahier des charges, diagrammes UML, modèle relationnel), la base de données avec des données d'exemple, et une application web qui lit et modifie cette base. SmartSub n'effectue aucun paiement réel et ne se connecte pas aux comptes Netflix ou Spotify : l'utilisateur saisit ses abonnements et indique quand il a payé.
+
+**Une transaction**, dans ce projet, est un paiement effectué pour un abonnement : un montant et une date.
 
 ## 4. Acteur
 
-**Utilisateur** : il crée un compte, gère ses abonnements, consulte son tableau de bord et ses conseils.
+**Utilisateur** : il crée un compte, gère ses abonnements et ses transactions, consulte son tableau de bord et ses conseils.
 
 ## 5. Exigences fonctionnelles
 
@@ -33,12 +37,15 @@ Le projet est une phase de **conception** : cahier des charges, diagrammes UML, 
 | F1 | S'inscrire et se connecter | Essentielle |
 | F2 | Ajouter un abonnement | Essentielle |
 | F3 | Modifier un abonnement | Essentielle |
-| F4 | Supprimer un abonnement | Essentielle |
-| F5 | Consulter la liste, classée par catégorie | Essentielle |
+| F4 | Résilier ou supprimer un abonnement | Essentielle |
+| F5 | Consulter la liste, avec la catégorie de chacun | Essentielle |
 | F6 | Voir le total des dépenses par mois et par an | Essentielle |
 | F7 | Voir les prochaines dates de paiement | Essentielle |
-| F8 | Être alerté 7 jours et 3 jours avant un paiement | Importante |
-| F9 | Recevoir des conseils d'économie | Importante |
+| F8 | Enregistrer un paiement (transaction) | Essentielle |
+| F9 | Consulter l'historique des transactions | Essentielle |
+| F10 | Fixer un budget mensuel | Importante |
+| F11 | Voir une alerte quand un paiement est dû dans 7 jours ou moins | Importante |
+| F12 | Recevoir des conseils d'économie | Importante |
 
 ## 6. Fonctionnalités intelligentes
 
@@ -46,10 +53,11 @@ L'application applique des règles simples et explicables :
 
 | Règle | Condition | Conseil affiché |
 |---|---|---|
-| Abonnement coûteux | Il dépasse 30 % du total mensuel | « Cet abonnement pèse lourd dans votre budget » |
-| Doublon | Deux abonnements actifs dans la même catégorie | « Avez-vous besoin des deux ? » |
-| Offre annuelle | Le prix annuel est inférieur à 12 mensualités | « Passez à l'offre annuelle » |
-| Peu utilisé | L'utilisateur l'a marqué « peu utilisé » | « Pensez à le résilier » |
+| Budget dépassé | Le coût mensuel total dépasse le budget | « Vos abonnements dépassent votre budget » |
+| Abonnement coûteux | Il dépasse 30 % du total mensuel | « Il représente … % de vos abonnements » |
+| Doublon | Deux abonnements actifs dans la même catégorie | « Avez-vous besoin de tout ? » |
+| Offre annuelle | Le prix annuel est inférieur à 12 mensualités | « L'offre annuelle économiserait … par an » |
+| Peu utilisé | L'utilisateur l'a marqué « peu utilisé » | « Le résilier économiserait … par an » |
 
 ## 7. Règles de gestion
 
@@ -59,8 +67,10 @@ L'application applique des règles simples et explicables :
 - R4. Le coût mensuel d'un abonnement annuel est son prix divisé par 12.
 - R5. Le prix est strictement positif.
 - R6. La prochaine échéance ne peut pas précéder la date de début.
-- R7. Quand l'échéance est passée, elle avance d'un mois ou d'un an.
-- R8. Supprimer un abonnement supprime aussi ses notifications.
+- R7. Marquer un abonnement comme payé crée une transaction et avance l'échéance d'un mois ou d'un an.
+- R8. Une transaction concerne un seul abonnement ; un abonnement a zéro, une ou plusieurs transactions.
+- R9. Résilier un abonnement l'enlève des calculs mais conserve ses transactions.
+- R10. Supprimer un abonnement supprime aussi ses transactions.
 
 ## 8. Exemple (prix fictifs)
 
@@ -71,23 +81,26 @@ L'application applique des règles simples et explicables :
 | Salle de sport | Sport | 2 400 DH | Annuel | 200 DH |
 | **Total** | | | | **315 DH par mois, 3 780 DH par an** |
 
-La salle de sport représente 63 % du total : la règle « abonnement coûteux » se déclenche.
+La salle de sport représente 63 % du total : la règle « abonnement coûteux » se déclenche. Avec un budget de 300 DH, la règle « budget dépassé » se déclenche aussi (15 DH de trop).
 
 ## 9. Exigences non fonctionnelles
 
 - Interface simple, lisible sur téléphone.
 - Mots de passe hachés, jamais stockés en clair.
 - Aucune donnée bancaire enregistrée.
-- Tableau de bord affiché en moins de 2 secondes.
+- Chaque utilisateur ne voit que ses propres données.
+- Requêtes préparées contre les injections SQL.
 
-## 10. Technologies envisagées
+## 10. Technologies utilisées
 
-HTML, CSS, JavaScript, PHP, MySQL (XAMPP), Git et GitHub.
+HTML, CSS, PHP et MySQL (XAMPP) pour l'application ; JavaScript pour la maquette cliquable ; Git et GitHub.
 
 ## 11. Livrables
 
 - Ce cahier des charges
 - Les [diagrammes UML](diagrammes_uml.md)
-- Le [schéma de base de données](../database/schema.sql)
-- La maquette des écrans
+- Le [modèle relationnel](modele_relationnel.md)
+- Le [schéma des tables](../database/schema.sql) et les [données d'exemple](../database/donnees.sql)
+- L'application web (dossier `app`)
+- La maquette cliquable
 - Le dépôt GitHub

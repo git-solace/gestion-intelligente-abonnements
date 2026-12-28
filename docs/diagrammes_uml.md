@@ -12,7 +12,10 @@ flowchart LR
         C(["Se connecter"])
         G1(["Ajouter un abonnement"])
         G2(["Modifier un abonnement"])
-        G3(["Supprimer un abonnement"])
+        G3(["Résilier ou supprimer un abonnement"])
+        T1(["Enregistrer un paiement"])
+        T2(["Consulter les transactions"])
+        B(["Fixer son budget"])
         D(["Consulter les dépenses"])
         E(["Consulter les échéances"])
         R(["Consulter les conseils"])
@@ -22,6 +25,9 @@ flowchart LR
     U --- G1
     U --- G2
     U --- G3
+    U --- T1
+    U --- T2
+    U --- B
     U --- D
     U --- E
     U --- R
@@ -40,6 +46,7 @@ classDiagram
         -String nom
         -String email
         -String motDePasse
+        -float budgetMensuel
         +seConnecter() boolean
         +totalMensuel() float
         +totalAnnuel() float
@@ -53,70 +60,78 @@ classDiagram
         -Date dateDebut
         -Date prochaineEcheance
         -boolean peuUtilise
+        -Statut statut
         +coutMensuel() float
         +joursRestants() int
-        +avancerEcheance() void
+        +payer() Transaction
+        +resilier() void
     }
     class Categorie {
         -int id
         -String nom
     }
-    class Notification {
+    class Transaction {
         -int id
-        -String message
-        -Date dateEnvoi
-        -boolean lue
-        +marquerLue() void
+        -float montant
+        -Date dateTransaction
     }
     class Frequence {
         <<enumeration>>
         MENSUEL
         ANNUEL
     }
+    class Statut {
+        <<enumeration>>
+        ACTIF
+        RESILIE
+    }
     Utilisateur "1" *-- "0..*" Abonnement : possède
     Categorie "1" -- "0..*" Abonnement : classe
-    Abonnement "1" *-- "0..*" Notification : génère
+    Abonnement "1" *-- "0..*" Transaction : est payé par
     Abonnement ..> Frequence
+    Abonnement ..> Statut
 ```
 
 Le losange plein est une **composition** : si on supprime l'utilisateur, ses abonnements disparaissent avec lui.
 
-## 3. Séquence : ajouter un abonnement
+## 3. Séquence : enregistrer un paiement
 
-Que se passe-t-il, dans l'ordre, quand on ajoute Netflix ?
+Que se passe-t-il, dans l'ordre, quand on clique sur « Payé » pour Netflix ?
 
 ```mermaid
 sequenceDiagram
     actor U as Utilisateur
-    participant I as Interface
-    participant S as Serveur
-    participant B as Base de données
-    U->>I: Remplit le formulaire (Netflix, 65 DH, mensuel)
-    I->>S: Envoie les données
-    S->>S: Vérifie le prix et les dates
-    alt Données valides
-        S->>B: Enregistre l'abonnement
+    participant P as Page web
+    participant S as Serveur PHP
+    participant B as Base MySQL
+    U->>P: Clique sur « Payé »
+    P->>S: Envoie l'identifiant de l'abonnement
+    S->>B: Cherche l'abonnement de cet utilisateur
+    B-->>S: Résultat
+    alt Abonnement trouvé
+        S->>B: Avance l'échéance (UPDATE)
+        S->>B: Crée la transaction (INSERT)
         B-->>S: Confirmation
-        S->>S: Recalcule le total mensuel
-        S-->>I: Abonnement ajouté et nouveau total
-        I-->>U: Affiche le tableau de bord
-    else Données invalides
-        S-->>I: Message d'erreur
-        I-->>U: Demande de corriger
+    else Abonnement introuvable
+        S->>S: Ne modifie rien
     end
+    S-->>P: Tableau de bord à jour
+    P-->>U: Affiche la nouvelle échéance
 ```
+
+L'`UPDATE` et l'`INSERT` sont liés : soit les deux réussissent, soit aucun.
 
 ## 4. Activité : alerter avant un paiement
 
-Comment l'application décide-t-elle d'envoyer une alerte ?
+Comment l'application décide-t-elle d'afficher une alerte ?
 
 ```mermaid
 flowchart TD
-    D((Début)) --> A{Reste-t-il un abonnement à vérifier ?}
+    D((Début)) --> A{Reste-t-il un abonnement actif à vérifier ?}
     A -- Non --> F((Fin))
     A -- Oui --> B[Calculer les jours avant l'échéance]
-    B --> C{7 ou 3 jours ?}
-    C -- Oui --> N[Créer une notification]
+    B --> C{7 jours ou moins ?}
+    C -- Oui --> N[Ajouter à l'alerte du tableau de bord]
     C -- Non --> A
     N --> A
 ```
