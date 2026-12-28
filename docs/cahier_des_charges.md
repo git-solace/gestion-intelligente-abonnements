@@ -2,7 +2,7 @@
 
 Application intelligente de gestion des abonnements
 
-Auteur : Safae ARRADI ALAOUI · Version 1.0 · Décembre 2026
+Autrices : Safae ARRADI ALAOUI et Aya CHAROUIF · Version 1.0 · Décembre 2026
 
 ## 1. Contexte et problématique
 

@@ -27,6 +27,6 @@ Maquette en ligne : https://git-solace.github.io/gestion-intelligente-abonnement
 
 Compte de démonstration : `demo@smartsub.ma`, mot de passe `demo1234`.
 
-## Auteur
+## Autrices
 
-Safae ARRADI ALAOUI, 2026
+Safae ARRADI ALAOUI et Aya CHAROUIF, 2026
